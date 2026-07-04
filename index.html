@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>מעקב משמרות</title>
+<meta name="theme-color" content="#E3EDF8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="משמרות">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>מעקב משמרות</h1>
+</header>
+
+<main id="app">
+
+  <!-- הוספת משמרת -->
+  <section id="view-add" class="view active">
+    <form id="shift-form">
+      <label>תאריך
+        <div class="date-field-wrap">
+          <input type="date" id="f-date" required>
+          <div class="date-display" id="f-date-display"></div>
+        </div>
+      </label>
+
+      <label>סוג משמרת
+        <select id="f-type" required></select>
+      </label>
+
+      <div class="row2 time-row">
+        <label>שעת התחלה
+          <input type="time" id="f-start" required>
+        </label>
+        <label>שעת סיום
+          <input type="time" id="f-end" required>
+        </label>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="f-holiday">
+        <span>שבת / חג (150%)</span>
+      </label>
+
+      <label class="checkbox-row" id="tip-toggle-row">
+        <input type="checkbox" id="f-tip-toggle">
+        <span>הוסף טיפ</span>
+      </label>
+
+      <label id="tip-amount-row" class="hidden">טיפ (₪)
+        <input type="number" id="f-tip" min="0" step="1" placeholder="0">
+      </label>
+
+      <div class="preview-box" id="f-preview">בחר שעות כדי לראות תחשיב</div>
+
+      <button type="submit" class="btn-primary">שמור משמרת</button>
+    </form>
+
+    <h2>הכנסה נוספת (כמו החזר נסיעות)</h2>
+    <form id="extra-form">
+      <div class="history-toggle" id="extra-scope-toggle">
+        <button type="button" class="history-tab active" data-scope="day">יום ספציפי</button>
+        <button type="button" class="history-tab" data-scope="month">חודש שלם</button>
+      </div>
+      <label id="extra-day-row">תאריך
+        <div class="date-field-wrap">
+          <input type="date" id="e-date" required>
+          <div class="date-display" id="e-date-display"></div>
+        </div>
+      </label>
+      <label id="extra-month-row" class="hidden">חודש
+        <input type="month" id="e-month">
+      </label>
+      <label>תיאור
+        <input type="text" id="e-label" value="החזר נסיעות" required>
+      </label>
+      <label>סכום (₪)
+        <input type="number" id="e-amount" min="0" step="1" required>
+      </label>
+      <p class="hint" id="extra-scope-hint">הכנסה ליום ספציפי תופיע גם בסיכום היומי והשבועי.</p>
+      <button type="submit" class="btn-secondary">הוסף הכנסה</button>
+    </form>
+  </section>
+
+  <!-- היסטוריה -->
+  <section id="view-history" class="view">
+    <div class="history-toggle">
+      <button type="button" class="history-tab active" data-mode="list">רשימה</button>
+      <button type="button" class="history-tab" data-mode="calendar">לוח שנה</button>
+    </div>
+
+    <div id="history-list-wrap">
+      <div id="history-list" class="list"></div>
+      <p id="history-empty" class="empty hidden">עדיין לא נרשמו משמרות</p>
+    </div>
+
+    <div id="history-calendar-wrap" class="hidden">
+      <div class="cal-header">
+        <button type="button" id="cal-prev" class="cal-nav">‹</button>
+        <div id="cal-month-label" class="cal-month-label"></div>
+        <button type="button" id="cal-next" class="cal-nav">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>א</span><span>ב</span><span>ג</span><span>ד</span><span>ה</span><span>ו</span><span>ש</span>
+      </div>
+      <div id="cal-grid" class="cal-grid"></div>
+      <div id="cal-day-detail" class="cal-day-detail hidden"></div>
+    </div>
+  </section>
+
+  <!-- סיכומים -->
+  <section id="view-stats" class="view">
+    <div class="stats-tabs">
+      <button class="stat-tab active" data-period="day">יום</button>
+      <button class="stat-tab" data-period="week">שבוע</button>
+      <button class="stat-tab" data-period="month">חודש</button>
+      <button class="stat-tab" data-period="year">שנה</button>
+    </div>
+    <div class="cal-header">
+      <button type="button" id="stats-prev" class="cal-nav">‹</button>
+      <div id="stats-range-label" class="cal-month-label"></div>
+      <button type="button" id="stats-next" class="cal-nav">›</button>
+    </div>
+    <button type="button" class="chip" id="stats-today">חזרה להיום</button>
+    <div id="stats-content"></div>
+  </section>
+
+  <!-- הגדרות -->
+  <section id="view-settings" class="view">
+    <h2>סוגי משמרות</h2>
+    <div id="shift-types-list" class="list"></div>
+    <button type="button" class="btn-secondary" id="add-shift-type">+ הוסף סוג משמרת</button>
+
+    <h2>תוספת שבת / חג</h2>
+    <label>אחוז תשלום (%)
+      <input type="number" id="holiday-multiplier" min="100" step="1">
+    </label>
+
+    <h2>גיבוי</h2>
+    <div class="row2">
+      <button type="button" class="btn-secondary" id="export-backup">ייצוא גיבוי</button>
+      <button type="button" class="btn-secondary" id="import-backup">ייבוא גיבוי</button>
+    </div>
+    <input type="file" id="import-file" accept="application/json" class="hidden">
+    <p class="hint">כל המידע נשמר רק בטלפון הזה. מומלץ לייצא גיבוי מדי פעם.</p>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="add">
+    <span class="icon">➕</span><span>הוספה</span>
+  </button>
+  <button class="tab" data-view="history">
+    <span class="icon">📋</span><span>היסטוריה</span>
+  </button>
+  <button class="tab" data-view="stats">
+    <span class="icon">📊</span><span>סיכומים</span>
+  </button>
+  <button class="tab" data-view="settings">
+    <span class="icon">⚙️</span><span>הגדרות</span>
+  </button>
+</nav>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
